@@ -1,0 +1,36 @@
+file(GLOB_RECURSE _ASSET_FILES RELATIVE "${PRISM_ASSETS_DIR}" "${PRISM_ASSETS_DIR}/*")
+
+set(_OUT_FILE "${CMAKE_CURRENT_BINARY_DIR}/EmbeddedAssets.cpp")
+set(_CONTENT "#include <cstddef>\n#include <cstdint>\n#include <string>\n\nnamespace {\n")
+
+set(_ENTRIES "")
+set(_IDX 0)
+
+foreach(_REL ${_ASSET_FILES})
+    if(NOT IS_DIRECTORY "${PRISM_ASSETS_DIR}/${_REL}")
+        file(READ "${PRISM_ASSETS_DIR}/${_REL}" _HEX HEX)
+        string(REGEX REPLACE "([0-9a-f][0-9a-f])" "0x\\1," _BYTES "${_HEX}")
+        string(LENGTH "${_HEX}" _HEX_LEN)
+        math(EXPR _BYTE_LEN "${_HEX_LEN} / 2")
+
+        string(APPEND _CONTENT "static const uint8_t kAsset_${_IDX}[] = { ${_BYTES} 0x00 };\n")
+        string(APPEND _ENTRIES "    { \"${_REL}\", kAsset_${_IDX}, ${_BYTE_LEN} },\n")
+        math(EXPR _IDX "${_IDX} + 1")
+    endif()
+endforeach()
+
+string(APPEND _CONTENT "struct EmbeddedAssetEntry { const char* path; const uint8_t* data; size_t size; };\n")
+string(APPEND _CONTENT "static const EmbeddedAssetEntry kEmbeddedAssets[] = {\n${_ENTRIES}};\n")
+string(APPEND _CONTENT "} // namespace\n\n")
+string(APPEND _CONTENT "bool FindEmbeddedAsset(const std::string& relPath, const uint8_t*& outData, size_t& outSize) {\n")
+string(APPEND _CONTENT "    for (const auto& entry : kEmbeddedAssets) {\n")
+string(APPEND _CONTENT "        if (relPath == entry.path) {\n")
+string(APPEND _CONTENT "            outData = entry.data;\n")
+string(APPEND _CONTENT "            outSize = entry.size;\n")
+string(APPEND _CONTENT "            return true;\n")
+string(APPEND _CONTENT "        }\n")
+string(APPEND _CONTENT "    }\n")
+string(APPEND _CONTENT "    return false;\n")
+string(APPEND _CONTENT "}\n")
+
+file(WRITE "${_OUT_FILE}" "${_CONTENT}")
