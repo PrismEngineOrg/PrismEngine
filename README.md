@@ -42,6 +42,5 @@ cmake --build --preset default
 
 - `Core/`: Engine core subsystems (`Engine`, `Graphics`, `Audio`, `Input`, `Scene`, `Platform`).
 - `Platforms/`: Platform backend implementations (`Desktop/` using SDL3).
-- `Sandbox/`: Demo arcade game ("Prism Collector") demonstrating engine capabilities.
 - `CMakePresets.json`: Standardized configure and build presets.
 - `build.bat`: Helper batch script for normal desktop building.

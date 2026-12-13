@@ -28,5 +28,5 @@ target_link_libraries(EnginePlatform PUBLIC
 add_custom_command(TARGET EnginePlatform POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E copy_if_different
         "${SDL3_ARCH_DIR}/bin/SDL3.dll"
-        "$<TARGET_FILE_DIR:Sandbox>/SDL3.dll"
+        "$<TARGET_FILE_DIR:${PRISM_GAME_NAME}>/SDL3.dll"
 )
