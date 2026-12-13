@@ -9,7 +9,7 @@ set(ENGINE_PLATFORM "Desktop" CACHE STRING "Target platform backend (Desktop, 3D
 # --- Game Customization & Metadata ---
 set(PRISM_GAME_NAME "Sandbox" CACHE STRING "Output executable/ROM name")
 set(PRISM_GAME_AUTHOR "PrismEngine" CACHE STRING "Game author metadata")
-set(PRISM_GAME_SOURCES_DIR "${CMAKE_CURRENT_SOURCE_DIR}/Sandbox" CACHE PATH "Directory containing game sources")
+set(PRISM_GAME_SOURCES_DIR "${CMAKE_CURRENT_SOURCE_DIR}/src" CACHE PATH "Directory containing game sources")
 set(PRISM_ASSETS_DIR "${CMAKE_CURRENT_SOURCE_DIR}/assets" CACHE PATH "Directory containing game assets")
 set(PRISM_METADATA_FILE "${CMAKE_CURRENT_SOURCE_DIR}/meta/metadata.json" CACHE FILEPATH "Path to metadata.json")
 set(PRISM_WII_PACKAGE "HBC" CACHE STRING "Wii package format: HBC or WAD")

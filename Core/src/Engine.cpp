@@ -42,6 +42,7 @@ void Engine::Run(const std::function<void(Engine&, float dt)>& onUpdate) {
 
         m_Platform->BeginFrame(m_Config.clearColor);
         m_RootNode->RenderTree(m_Renderer);
+        if (m_OnRender) m_OnRender(m_Renderer);
         OnRender();
         m_Platform->EndFrame();
 

@@ -19,11 +19,16 @@ void Director::RunWithScene(const std::shared_ptr<Scene>& scene) {
     m_SceneStack.push_back(scene);
     scene->OnEnter();
 
+    m_Engine->SetOnRender([this](Renderer2D& renderer) {
+        if (auto current = GetRunningScene()) {
+            current->RenderTree(renderer);
+        }
+    });
+
     m_Engine->Run([this](Engine& engine, float dt) {
         ApplyPendingSceneChange();
         if (auto current = GetRunningScene()) {
             current->UpdateTree(engine, dt);
-            current->RenderTree(engine.GetRenderer());
         }
     });
 }

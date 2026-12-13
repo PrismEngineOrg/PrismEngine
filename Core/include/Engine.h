@@ -38,6 +38,7 @@ public:
     virtual void OnRender() {}
 
     void Run(const std::function<void(Engine&, float dt)>& onUpdate = nullptr);
+    void SetOnRender(const std::function<void(Renderer2D&)>& onRender) { m_OnRender = onRender; }
     void Shutdown();
 
     InputSystem& GetInput() { return m_Input; }
@@ -61,4 +62,5 @@ private:
     AudioSystem m_Audio{};
     Renderer2D m_Renderer{};
     std::shared_ptr<Node> m_RootNode;
+    std::function<void(Renderer2D&)> m_OnRender;
 };
