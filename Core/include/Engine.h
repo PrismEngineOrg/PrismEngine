@@ -4,6 +4,7 @@
 #include "Audio.h"
 #include "Graphics.h"
 #include "Scene.h"
+#include "Director.h"
 #include <functional>
 #include <memory>
 
