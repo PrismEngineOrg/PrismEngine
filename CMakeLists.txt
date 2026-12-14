@@ -23,6 +23,11 @@ option(PRISM_ENABLE_INPUT "Enable input subsystem" ON)
 option(PRISM_ENABLE_SCENE "Enable scene node graph" ON)
 option(PRISM_ENABLE_TTF "Enable TrueType font rendering (stb_truetype)" ON)
 option(PRISM_ENABLE_SHADERS "Enable shader / HAL material support" ON)
+option(PRISM_ENABLE_SYSTEM_LOGS "Enable PrismEngine internal system logs" OFF)
+
+if(PRISM_ENABLE_SYSTEM_LOGS)
+    add_compile_definitions(PRISM_ENABLE_SYSTEM_LOGS=1)
+endif()
 
 add_subdirectory(Core)
 
@@ -50,6 +55,12 @@ file(GLOB_RECURSE GAME_SOURCES CONFIGURE_DEPENDS
     "${PRISM_GAME_SOURCES_DIR}/*.cpp"
     "${PRISM_GAME_SOURCES_DIR}/*.h"
 )
+if(NOT GAME_SOURCES AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/sandbox")
+    file(GLOB_RECURSE GAME_SOURCES CONFIGURE_DEPENDS
+        "${CMAKE_CURRENT_SOURCE_DIR}/sandbox/*.cpp"
+        "${CMAKE_CURRENT_SOURCE_DIR}/sandbox/*.h"
+    )
+endif()
 
 if(GAME_SOURCES)
     if(ENGINE_PLATFORM STREQUAL "Android")
@@ -79,20 +90,20 @@ add_custom_target(dist ALL
     COMMAND ${CMAKE_COMMAND} -E make_directory "${CMAKE_BINARY_DIR}/../dist/${ENGINE_PLATFORM}"
     COMMENT "Bundling distribution for ${ENGINE_PLATFORM} (${PRISM_GAME_NAME})..."
 )
+add_dependencies(dist EngineCore EnginePlatform)
 if(TARGET ${PRISM_GAME_NAME})
     add_dependencies(dist ${PRISM_GAME_NAME})
-endif()
 
-if(ENGINE_PLATFORM STREQUAL "Desktop")
-    add_custom_command(TARGET dist POST_BUILD
-        COMMAND ${CMAKE_COMMAND} -E copy_directory "${PRISM_ASSETS_DIR}" "${CMAKE_BINARY_DIR}/../dist/Desktop/assets"
-        COMMAND ${CMAKE_COMMAND} -E copy_if_different "$<TARGET_FILE:${PRISM_GAME_NAME}>" "${CMAKE_BINARY_DIR}/../dist/Desktop/"
-    )
-    if(WIN32)
+    if(ENGINE_PLATFORM STREQUAL "Desktop")
         add_custom_command(TARGET dist POST_BUILD
-            COMMAND ${CMAKE_COMMAND} -E copy_if_different "$<TARGET_FILE_DIR:${PRISM_GAME_NAME}>/SDL3.dll" "${CMAKE_BINARY_DIR}/../dist/Desktop/"
+            COMMAND ${CMAKE_COMMAND} -E copy_directory "${PRISM_ASSETS_DIR}" "${CMAKE_BINARY_DIR}/../dist/Desktop/assets"
+            COMMAND ${CMAKE_COMMAND} -E copy_if_different "$<TARGET_FILE:${PRISM_GAME_NAME}>" "${CMAKE_BINARY_DIR}/../dist/Desktop/"
         )
-    endif()
+        if(WIN32)
+            add_custom_command(TARGET dist POST_BUILD
+                COMMAND ${CMAKE_COMMAND} -E copy_if_different "$<TARGET_FILE_DIR:${PRISM_GAME_NAME}>/SDL3.dll" "${CMAKE_BINARY_DIR}/../dist/Desktop/"
+            )
+        endif()
 elseif(ENGINE_PLATFORM STREQUAL "Wii")
     if(PRISM_WII_PACKAGE STREQUAL "HBC")
         set(_WII_HBC_DIR "${CMAKE_BINARY_DIR}/../dist/Wii/apps/${PRISM_GAME_NAME}")
@@ -145,8 +156,9 @@ elseif(ENGINE_PLATFORM STREQUAL "WiiU")
     add_custom_command(TARGET dist POST_BUILD
         COMMAND ${CMAKE_COMMAND} -E copy_if_different "$<TARGET_FILE_DIR:${PRISM_GAME_NAME}>/${PRISM_GAME_NAME}.rpx" "${CMAKE_BINARY_DIR}/../dist/WiiU/${PRISM_GAME_NAME}.rpx"
     )
-elseif(ENGINE_PLATFORM STREQUAL "Switch")
-    add_custom_command(TARGET dist POST_BUILD
-        COMMAND ${CMAKE_COMMAND} -E copy_if_different "$<TARGET_FILE_DIR:${PRISM_GAME_NAME}>/${PRISM_GAME_NAME}.nro" "${CMAKE_BINARY_DIR}/../dist/Switch/${PRISM_GAME_NAME}.nro"
-    )
+    elseif(ENGINE_PLATFORM STREQUAL "Switch")
+        add_custom_command(TARGET dist POST_BUILD
+            COMMAND ${CMAKE_COMMAND} -E copy_if_different "$<TARGET_FILE_DIR:${PRISM_GAME_NAME}>/${PRISM_GAME_NAME}.nro" "${CMAKE_BINARY_DIR}/../dist/Switch/${PRISM_GAME_NAME}.nro"
+        )
+    endif()
 endif()

@@ -1,4 +1,6 @@
 #include "Engine.h"
+#include "Director.h"
+#include "Log.h"
 #include <chrono>
 #include <thread>
 
@@ -11,6 +13,7 @@ bool Engine::Init(const EngineConfig& config) {
 
     m_Renderer.Init(m_Platform);
     m_RootNode = std::make_shared<Node>("Root");
+    Director::GetInstance()->AttachEngine(this);
 
     m_Platform->InitAudio(44100, [this](int16_t* outSamples, int frameCount) {
         m_Audio.MixStereo(outSamples, frameCount);
@@ -21,6 +24,9 @@ bool Engine::Init(const EngineConfig& config) {
 }
 
 void Engine::Run(const std::function<void(Engine&, float dt)>& onUpdate) {
+    Director::GetInstance()->AttachEngine(this);
+    PRISM_SYS_LOG("[Engine] Run() started (runningScene=%s)",
+        Director::GetInstance()->GetRunningScene() ? "yes" : "none");
     using clock = std::chrono::steady_clock;
     auto lastTime = clock::now();
 
@@ -39,9 +45,15 @@ void Engine::Run(const std::function<void(Engine&, float dt)>& onUpdate) {
         if (onUpdate) onUpdate(*this, dt);
         OnUpdate(dt);
         m_RootNode->UpdateTree(*this, dt);
+        if (auto scene = Director::GetInstance()->GetRunningScene()) {
+            scene->UpdateTree(*this, dt);
+        }
 
         m_Platform->BeginFrame(m_Config.clearColor);
         m_RootNode->RenderTree(m_Renderer);
+        if (auto scene = Director::GetInstance()->GetRunningScene()) {
+            scene->RenderTree(m_Renderer);
+        }
         if (m_OnRender) m_OnRender(m_Renderer);
         OnRender();
         m_Platform->EndFrame();
