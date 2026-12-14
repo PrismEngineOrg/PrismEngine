@@ -4,3 +4,4 @@ dist/
 cli/target/
 *.user
 .DS_Store
+/Platforms/

@@ -51,21 +51,27 @@ file(GLOB_RECURSE GAME_SOURCES CONFIGURE_DEPENDS
     "${PRISM_GAME_SOURCES_DIR}/*.h"
 )
 
-add_executable(${PRISM_GAME_NAME} ${GAME_SOURCES})
-target_link_libraries(${PRISM_GAME_NAME} PRIVATE EngineCore EnginePlatform)
+if(GAME_SOURCES)
+    if(ENGINE_PLATFORM STREQUAL "Android")
+        add_library(${PRISM_GAME_NAME} SHARED ${GAME_SOURCES})
+    else()
+        add_executable(${PRISM_GAME_NAME} ${GAME_SOURCES})
+    endif()
+    target_link_libraries(${PRISM_GAME_NAME} PRIVATE EngineCore EnginePlatform)
 
-if(ENGINE_PLATFORM STREQUAL "Wii")
-    ogc_create_dol(${PRISM_GAME_NAME})
-elseif(ENGINE_PLATFORM STREQUAL "GameCube")
-    ogc_create_dol(${PRISM_GAME_NAME})
-elseif(ENGINE_PLATFORM STREQUAL "3DS")
-    ctr_create_3dsx(${PRISM_GAME_NAME} ROMFS "${PRISM_ASSETS_DIR}")
-elseif(ENGINE_PLATFORM STREQUAL "NDS")
-    nds_create_rom(${PRISM_GAME_NAME} NITROFS "${PRISM_ASSETS_DIR}")
-elseif(ENGINE_PLATFORM STREQUAL "WiiU")
-    wut_create_rpx(${PRISM_GAME_NAME})
-elseif(ENGINE_PLATFORM STREQUAL "Switch")
-    nx_create_nro(${PRISM_GAME_NAME} ROMFS "${PRISM_ASSETS_DIR}")
+    if(ENGINE_PLATFORM STREQUAL "Wii")
+        ogc_create_dol(${PRISM_GAME_NAME})
+    elseif(ENGINE_PLATFORM STREQUAL "GameCube")
+        ogc_create_dol(${PRISM_GAME_NAME})
+    elseif(ENGINE_PLATFORM STREQUAL "3DS")
+        ctr_create_3dsx(${PRISM_GAME_NAME} ROMFS "${PRISM_ASSETS_DIR}")
+    elseif(ENGINE_PLATFORM STREQUAL "NDS")
+        nds_create_rom(${PRISM_GAME_NAME} NITROFS "${PRISM_ASSETS_DIR}")
+    elseif(ENGINE_PLATFORM STREQUAL "WiiU")
+        wut_create_rpx(${PRISM_GAME_NAME})
+    elseif(ENGINE_PLATFORM STREQUAL "Switch")
+        nx_create_nro(${PRISM_GAME_NAME} ROMFS "${PRISM_ASSETS_DIR}")
+    endif()
 endif()
 
 # Distribution bundling target (copies executable/dol/3dsx/nds/rpx/nro to dist/<platform>)
@@ -73,14 +79,20 @@ add_custom_target(dist ALL
     COMMAND ${CMAKE_COMMAND} -E make_directory "${CMAKE_BINARY_DIR}/../dist/${ENGINE_PLATFORM}"
     COMMENT "Bundling distribution for ${ENGINE_PLATFORM} (${PRISM_GAME_NAME})..."
 )
-add_dependencies(dist ${PRISM_GAME_NAME})
+if(TARGET ${PRISM_GAME_NAME})
+    add_dependencies(dist ${PRISM_GAME_NAME})
+endif()
 
 if(ENGINE_PLATFORM STREQUAL "Desktop")
     add_custom_command(TARGET dist POST_BUILD
         COMMAND ${CMAKE_COMMAND} -E copy_directory "${PRISM_ASSETS_DIR}" "${CMAKE_BINARY_DIR}/../dist/Desktop/assets"
         COMMAND ${CMAKE_COMMAND} -E copy_if_different "$<TARGET_FILE:${PRISM_GAME_NAME}>" "${CMAKE_BINARY_DIR}/../dist/Desktop/"
-        COMMAND ${CMAKE_COMMAND} -E copy_if_different "$<TARGET_FILE_DIR:${PRISM_GAME_NAME}>/SDL3.dll" "${CMAKE_BINARY_DIR}/../dist/Desktop/"
     )
+    if(WIN32)
+        add_custom_command(TARGET dist POST_BUILD
+            COMMAND ${CMAKE_COMMAND} -E copy_if_different "$<TARGET_FILE_DIR:${PRISM_GAME_NAME}>/SDL3.dll" "${CMAKE_BINARY_DIR}/../dist/Desktop/"
+        )
+    endif()
 elseif(ENGINE_PLATFORM STREQUAL "Wii")
     if(PRISM_WII_PACKAGE STREQUAL "HBC")
         set(_WII_HBC_DIR "${CMAKE_BINARY_DIR}/../dist/Wii/apps/${PRISM_GAME_NAME}")
