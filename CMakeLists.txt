@@ -91,8 +91,8 @@ elseif(ENGINE_PLATFORM STREQUAL "Wii")
   <name>${PRISM_META_NAME}</name>
   <coder>${PRISM_GAME_AUTHOR}</coder>
   <version>${PRISM_META_VERSION}</version>
-  <short_description>${PRISM_META_DESC}</short_description>
-  <long_description>${PRISM_META_DESC}</long_description>
+  <short_description>${PRISM_META_SHORT_DESC}</short_description>
+  <long_description>${PRISM_META_LONG_DESC}</long_description>
 </app>
 ")
         add_custom_command(TARGET dist POST_BUILD
