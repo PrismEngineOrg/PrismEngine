@@ -90,12 +90,15 @@ void TrueTypeFont::Draw(IPlatform* platform, const std::string& text, Vec2 pos, 
             continue;
         }
 
-        if (c >= 32 && c < 32 + m_BakeCharCount) {
+        // Substitute unsupported byte values with the baked question mark so
+        // a missing glyph remains visible and still advances the text layout.
+        const int glyph = (c >= 32 && c < 32 + m_BakeCharCount) ? c : '?';
+        {
             stbtt_aligned_quad q;
             stbtt_GetBakedQuad(
                 m_BakedChars.data(),
                 512, 512,
-                c - 32,
+                glyph - 32,
                 &x, &y,
                 &q,
                 1

@@ -15,6 +15,13 @@ Vec2 Director::GetWinSize() const {
 void Director::RunWithScene(const std::shared_ptr<Scene>& scene) {
     if (!m_Engine || !scene) return;
 
+    StartWithScene(scene);
+    m_Engine->Run([this](Engine& engine, float dt) { UpdateFrame(engine, dt); });
+}
+
+void Director::StartWithScene(const std::shared_ptr<Scene>& scene) {
+    if (!m_Engine || !scene) return;
+
     m_SceneStack.clear();
     m_SceneStack.push_back(scene);
     scene->OnEnter();
@@ -25,12 +32,11 @@ void Director::RunWithScene(const std::shared_ptr<Scene>& scene) {
         }
     });
 
-    m_Engine->Run([this](Engine& engine, float dt) {
-        ApplyPendingSceneChange();
-        if (auto current = GetRunningScene()) {
-            current->UpdateTree(engine, dt);
-        }
-    });
+}
+
+void Director::UpdateFrame(Engine& engine, float dt) {
+    ApplyPendingSceneChange();
+    if (auto current = GetRunningScene()) current->UpdateTree(engine, dt);
 }
 
 void Director::ReplaceScene(const std::shared_ptr<Scene>& scene) {

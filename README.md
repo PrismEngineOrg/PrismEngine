@@ -1,46 +1,24 @@
-# PrismEngine 🌟
+# PrismEngine
 
-PrismEngine is a lightweight, cross-platform 2D game engine built in C++17, designed with a modular platform abstraction layer (supporting SDL3 on desktop, and extensible to embedded/retro targets like Nintendo 3DS via DevkitPro).
+PrismEngine is a C++ game engine and project template. Start a game from the
+template, write it in `src/`, and use the `prism` CLI to build for a platform.
 
-## Features
+## Create a game
 
-- **Core Engine & Scene Graph**: Hierarchical Node tree with local/global position and scale transforms.
-- **2D Renderer**: Textured sprites, primitive drawing (`DrawRect`), color tinting, and camera offset support.
-- **Input System**: Action mapping (`BindAction`), axis tracking, and pointer/mouse state support.
-- **Synthesized Audio Engine**: Real-time multi-voice audio mixer with procedural waveform/sound clip generation.
-- **Physics & Collisions**: Axis-Aligned Bounding Box (AABB) intersection testing.
-- **Particle Systems**: Dynamic particle emitter node with velocity, lifespan, and color fading.
-- **Desktop Platform Backend**: Fully integrated with SDL3 for windowing, hardware-accelerated rendering, and audio streaming.
+Install the CLI with Cargo:
 
----
-
-## Building the Project
-
-PrismEngine provides **CMakePresets** and a dedicated build script (`build.bat`) that correctly locates standard system CMake (bypassing DevkitPro toolchains when doing normal desktop builds).
-
-### Using `build.bat` (Recommended on Windows)
-
-To build the release version and automatically launch the sandbox arcade game:
-```cmd
-build.bat
+```sh
+cargo install prismengine-cli
 ```
 
-To build the debug version:
-```cmd
-build.bat debug
+Create a project, enter its directory, and build it:
+
+```sh
+prism init game_name
+cd game_name
+prism build [platform]
 ```
 
-### Using CMake Presets manually
-```cmd
-cmake --preset default
-cmake --build --preset default
-```
-
----
-
-## Project Structure
-
-- `Core/`: Engine core subsystems (`Engine`, `Graphics`, `Audio`, `Input`, `Scene`, `Platform`).
-- `Platforms/`: Platform backend implementations (`Desktop/` using SDL3).
-- `CMakePresets.json`: Standardized configure and build presets.
-- `build.bat`: Helper batch script for normal desktop building.
+Use the platform name supported by your project and installed toolchain in
+place of `[platform]`. See the [documentation website](./docs/docs/intro.md) for
+the engine guides and platform setup.

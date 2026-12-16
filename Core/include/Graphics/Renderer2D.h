@@ -16,6 +16,8 @@ public:
 
     void SetCameraPosition(Vec2 pos) { m_CameraPos = pos; }
     Vec2 GetCameraPosition() const { return m_CameraPos; }
+    void SetScreen(ScreenId screen);
+    ScreenInfo GetScreenInfo(ScreenId screen) const;
 
     void SetFont(IFont* font) { m_CurrentFont = font; }
     IFont* GetCurrentFont() const { return m_CurrentFont; }
@@ -34,8 +36,6 @@ public:
 
 private:
     void DrawBitmapText(const std::string& text, Vec2 pos, float scale, Color color);
-    void DrawChar(char c, Vec2 pos, float scale, Color color);
-    static uint32_t GetCharBits(char c);
 
     IPlatform* m_Platform = nullptr;
     std::shared_ptr<Texture> m_WhiteTex;

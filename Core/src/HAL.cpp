@@ -5,7 +5,12 @@ bool HAL::Init(const char* title, int width, int height) {
     m_LogicalHeight = height;
     m_Platform = CreatePlatform();
     if (!m_Platform) return false;
-    return m_Platform->Init(title, width, height);
+    if (!m_Platform->Init(title, width, height)) {
+        delete m_Platform;
+        m_Platform = nullptr;
+        return false;
+    }
+    return true;
 }
 
 void HAL::Shutdown() {
@@ -26,6 +31,30 @@ bool HAL::IsRawKeyDown(RawKey key) const {
 
 RawPointerState HAL::GetRawPointer() const {
     return m_Platform ? m_Platform->GetRawPointer() : RawPointerState{};
+}
+
+TouchscreenState HAL::GetTouchscreenState() const {
+    return m_Platform ? m_Platform->GetTouchscreenState() : TouchscreenState{};
+}
+
+bool HAL::HasTouchscreen() const {
+    return m_Platform && m_Platform->HasTouchscreen();
+}
+
+AnalogStickState HAL::GetCirclePadState() const {
+    return m_Platform ? m_Platform->GetCirclePadState() : AnalogStickState{};
+}
+
+AnalogStickState HAL::GetCStickState() const {
+    return m_Platform ? m_Platform->GetCStickState() : AnalogStickState{};
+}
+
+ScreenInfo HAL::GetScreenInfo(ScreenId screen) const {
+    return m_Platform ? m_Platform->GetScreenInfo(screen) : ScreenInfo{};
+}
+
+void HAL::SelectScreen(ScreenId screen) {
+    if (m_Platform) m_Platform->SelectScreen(screen);
 }
 
 TextureHandle HAL::CreateTexture(int width, int height, const uint8_t* rgbaPixels) {

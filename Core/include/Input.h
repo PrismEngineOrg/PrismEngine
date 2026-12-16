@@ -62,6 +62,7 @@ public:
 
     RawPointerState GetPointer() const { return m_CurrPointer; }
     bool IsPointerJustPressed() const { return m_CurrPointer.primaryDown && !m_PrevPointer.primaryDown; }
+    bool IsPointerJustReleased() const { return !m_CurrPointer.primaryDown && m_PrevPointer.primaryDown; }
 
 private:
     std::array<bool, static_cast<size_t>(RawKey::Count)> m_CurrKeys{};

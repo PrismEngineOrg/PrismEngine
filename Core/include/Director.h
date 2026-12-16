@@ -27,6 +27,8 @@ public:
     Engine* GetEngine() const { return m_Engine; }
 
     void RunWithScene(const std::shared_ptr<Scene>& scene);
+    void StartWithScene(const std::shared_ptr<Scene>& scene);
+    void UpdateFrame(Engine& engine, float dt);
     void ReplaceScene(const std::shared_ptr<Scene>& scene);
     void PushScene(const std::shared_ptr<Scene>& scene);
     void PopScene();

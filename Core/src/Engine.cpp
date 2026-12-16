@@ -6,18 +6,19 @@
 
 bool Engine::Init(const EngineConfig& config) {
     m_Config = config;
-    m_Platform = CreatePlatform();
-    if (!m_Platform || !m_Platform->Init(config.title, config.width, config.height)) {
+    if (!m_HAL.Init(config.title, config.width, config.height)) {
         return false;
     }
 
-    m_Renderer.Init(m_Platform);
+    m_Renderer.Init(m_HAL.GetPlatform());
     m_RootNode = std::make_shared<Node>("Root");
     Director::GetInstance()->AttachEngine(this);
 
-    m_Platform->InitAudio(44100, [this](int16_t* outSamples, int frameCount) {
+#if PRISM_ENABLE_AUDIO
+    m_HAL.InitAudio(44100, [this](int16_t* outSamples, int frameCount) {
         m_Audio.MixStereo(outSamples, frameCount);
     });
+#endif
 
     OnInit();
     return true;
@@ -30,7 +31,7 @@ void Engine::Run(const std::function<void(Engine&, float dt)>& onUpdate) {
     using clock = std::chrono::steady_clock;
     auto lastTime = clock::now();
 
-    while (m_Platform->PollEvents()) {
+    while (m_HAL.PollEvents()) {
         auto frameStart = clock::now();
         float elapsed = std::chrono::duration<float>(frameStart - lastTime).count();
         lastTime = frameStart;
@@ -40,23 +41,7 @@ void Engine::Run(const std::function<void(Engine&, float dt)>& onUpdate) {
             ? (1.0f / static_cast<float>(m_Config.targetFPS))
             : elapsed;
 
-        m_Input.Update(*m_Platform);
-
-        if (onUpdate) onUpdate(*this, dt);
-        OnUpdate(dt);
-        m_RootNode->UpdateTree(*this, dt);
-        if (auto scene = Director::GetInstance()->GetRunningScene()) {
-            scene->UpdateTree(*this, dt);
-        }
-
-        m_Platform->BeginFrame(m_Config.clearColor);
-        m_RootNode->RenderTree(m_Renderer);
-        if (auto scene = Director::GetInstance()->GetRunningScene()) {
-            scene->RenderTree(m_Renderer);
-        }
-        if (m_OnRender) m_OnRender(m_Renderer);
-        OnRender();
-        m_Platform->EndFrame();
+        RunFrame(dt, onUpdate);
 
         if (m_Config.targetFPS > 0) {
             auto targetDuration = std::chrono::duration<double>(1.0 / m_Config.targetFPS);
@@ -68,13 +53,29 @@ void Engine::Run(const std::function<void(Engine&, float dt)>& onUpdate) {
     }
 }
 
+void Engine::RunFrame(float dt, const std::function<void(Engine&, float dt)>& onUpdate) {
+    if (!m_HAL.GetPlatform() || !m_RootNode) return;
+    m_Input.Update(*m_HAL.GetPlatform());
+    if (onUpdate) onUpdate(*this, dt);
+    OnUpdate(dt);
+    m_RootNode->UpdateTree(*this, dt);
+    m_HAL.BeginFrame(m_Config.clearColor);
+    m_RootNode->RenderTree(m_Renderer);
+    if (m_OnRender) m_OnRender(m_Renderer);
+    OnRender();
+    if (m_OnSecondaryRender && m_HAL.GetScreenInfo(ScreenId::Secondary).available) {
+        m_Renderer.SetScreen(ScreenId::Secondary);
+        m_OnSecondaryRender(m_Renderer);
+        m_Renderer.SetScreen(ScreenId::Primary);
+    }
+    m_HAL.EndFrame();
+}
+
 void Engine::Shutdown() {
     m_RootNode.reset();
-    if (m_Platform) {
-        m_Platform->ShutdownAudio();
-        m_Renderer.Shutdown();
-        m_Platform->Shutdown();
-        delete m_Platform;
-        m_Platform = nullptr;
-    }
+#if PRISM_ENABLE_AUDIO
+    m_HAL.ShutdownAudio();
+#endif
+    m_Renderer.Shutdown();
+    m_HAL.Shutdown();
 }

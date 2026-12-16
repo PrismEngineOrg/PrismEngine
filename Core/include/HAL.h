@@ -12,6 +12,12 @@ public:
     bool PollEvents();
     bool IsRawKeyDown(RawKey key) const;
     RawPointerState GetRawPointer() const;
+    TouchscreenState GetTouchscreenState() const;
+    bool HasTouchscreen() const;
+    AnalogStickState GetCirclePadState() const;
+    AnalogStickState GetCStickState() const;
+    ScreenInfo GetScreenInfo(ScreenId screen) const;
+    void SelectScreen(ScreenId screen);
 
     TextureHandle CreateTexture(int width, int height, const uint8_t* rgbaPixels);
     TextureHandle CreateTextureFromFile(const char* path);

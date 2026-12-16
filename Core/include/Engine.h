@@ -1,5 +1,6 @@
 #pragma once
 #include "Platform.h"
+#include "HAL.h"
 #include "Input.h"
 #include "Audio.h"
 #include "Graphics.h"
@@ -25,11 +26,7 @@ public:
         config.title = title;
         config.width = width;
         config.height = height;
-        if (Init(config)) {
-            OnInit();
-            return true;
-        }
-        return false;
+        return Init(config);
     }
 
     virtual void OnInit() {}
@@ -38,17 +35,20 @@ public:
     virtual void OnRender() {}
 
     void Run(const std::function<void(Engine&, float dt)>& onUpdate = nullptr);
+    void RunFrame(float dt, const std::function<void(Engine&, float dt)>& onUpdate = nullptr);
     void SetOnRender(const std::function<void(Renderer2D&)>& onRender) { m_OnRender = onRender; }
+    void SetOnSecondaryRender(const std::function<void(Renderer2D&)>& onRender) { m_OnSecondaryRender = onRender; }
     void Shutdown();
 
     InputSystem& GetInput() { return m_Input; }
     AudioSystem& GetAudio() { return m_Audio; }
     Renderer2D& GetRenderer() { return m_Renderer; }
+    HAL& GetHAL() { return m_HAL; }
     Node& GetRootNode() { return *m_RootNode; }
     const EngineConfig& GetConfig() const { return m_Config; }
 
     bool IsKeyDown(RawKey key) const {
-        return m_Platform ? m_Platform->IsRawKeyDown(key) : false;
+        return m_HAL.IsRawKeyDown(key);
     }
 
     void PlayAudio(const SoundClip* clip, float volume = 1.0f, float pitch = 1.0f, bool loop = false) {
@@ -56,11 +56,12 @@ public:
     }
 
 private:
-    IPlatform* m_Platform = nullptr;
+    HAL m_HAL{};
     EngineConfig m_Config{};
     InputSystem m_Input{};
     AudioSystem m_Audio{};
     Renderer2D m_Renderer{};
     std::shared_ptr<Node> m_RootNode;
     std::function<void(Renderer2D&)> m_OnRender;
+    std::function<void(Renderer2D&)> m_OnSecondaryRender;
 };

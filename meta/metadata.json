@@ -1,0 +1,61 @@
+{
+  "general": {
+    "name": "Sandbox",
+    "author": "PrismEngine",
+    "version": "1.0.0",
+    "description": "PrismEngine sandbox game",
+    "short_description": "PrismEngine sandbox game",
+    "long_description": "PrismEngine sandbox game",
+    "id": "com.prismengine.sandbox",
+    "publisher": "",
+    "website": "",
+    "license": ""
+  },
+  "platforms": {
+    "desktop": {
+      "icons": {
+        "windows": "meta/assets/desktop/icon.ico",
+        "macos": "meta/assets/desktop/icon.icns",
+        "linux": "meta/assets/desktop/icon.png"
+      }
+    },
+    "android": {
+      "application_id": "com.prismengine.sandbox",
+      "icons": {
+        "adaptive_foreground": "meta/assets/android/icon-foreground.png",
+        "adaptive_background": "meta/assets/android/icon-background.png",
+        "monochrome": "meta/assets/android/icon-monochrome.png",
+        "play_store": "meta/assets/android/icon-play-store.png"
+      }
+    },
+    "ios": {
+      "bundle_id": "com.prismengine.sandbox",
+      "icons": {
+        "app_store": "meta/assets/ios/app-icon-1024.png"
+      }
+    },
+    "wii": {
+      "icon": "meta/assets/wii/icon.png"
+    },
+    "gamecube": {
+      "icon": "meta/assets/gamecube/icon.png"
+    },
+    "3ds": {
+      "icon": "meta/assets/3ds/icon.png",
+      "banner": "meta/assets/3ds/banner.png",
+      "banner_audio": "meta/assets/3ds/banner.wav",
+      "unique_id": "",
+      "product_code": ""
+    },
+    "nds": {
+      "icon": "meta/assets/nds/icon.png",
+      "banner": "meta/assets/nds/banner.bin"
+    },
+    "wiiu": {
+      "icon": "meta/assets/wiiu/icon.png"
+    },
+    "switch": {
+      "icon": "meta/assets/switch/icon.jpg"
+    }
+  }
+}

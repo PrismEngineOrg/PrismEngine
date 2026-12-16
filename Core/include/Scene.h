@@ -44,7 +44,11 @@ public:
     }
 
     void RemoveChild(const std::shared_ptr<Node>& child) {
-        m_Children.erase(std::remove(m_Children.begin(), m_Children.end(), child), m_Children.end());
+        auto it = std::find(m_Children.begin(), m_Children.end(), child);
+        if (it != m_Children.end()) {
+            if ((*it)->m_Parent == this) (*it)->m_Parent = nullptr;
+            m_Children.erase(it);
+        }
     }
 
     Vec2 GetGlobalPosition() const {

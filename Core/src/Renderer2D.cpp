@@ -28,6 +28,14 @@ void Renderer2D::Shutdown() {
     m_CurrentFont = nullptr;
 }
 
+void Renderer2D::SetScreen(ScreenId screen) {
+    if (m_Platform) m_Platform->SelectScreen(screen);
+}
+
+ScreenInfo Renderer2D::GetScreenInfo(ScreenId screen) const {
+    return m_Platform ? m_Platform->GetScreenInfo(screen) : ScreenInfo{};
+}
+
 std::shared_ptr<Texture> Renderer2D::CreateTexture(int w, int h, const uint8_t* rgbaPixels) {
     return std::make_shared<Texture>(m_Platform, w, h, rgbaPixels);
 }
@@ -61,6 +69,12 @@ void Renderer2D::DrawSprite(const Sprite& sprite, Vec2 pos, Vec2 scale) {
 }
 
 void Renderer2D::DrawText(const std::string& text, Vec2 pos, float scale, Color color) {
+#if defined(__3DS__)
+    if (m_Platform && m_Platform->DrawPlatformText(
+            text, pos.x - m_CameraPos.x, pos.y - m_CameraPos.y, scale, color)) {
+        return;
+    }
+#endif
     if (m_CurrentFont) {
         if (dynamic_cast<BitmapFont*>(m_CurrentFont)) {
             DrawBitmapText(text, pos, scale, color);
@@ -73,74 +87,26 @@ void Renderer2D::DrawText(const std::string& text, Vec2 pos, float scale, Color 
 }
 
 void Renderer2D::DrawBitmapText(const std::string& text, Vec2 pos, float scale, Color color) {
-    float px = pos.x;
+    (void)color;
+    const float charW = 8.0f * scale;
+    const float panelH = 12.0f * scale;
+    const float lineGap = 2.0f * scale;
     float py = pos.y;
-    float charSize = 8.0f * scale;
 
-    for (char c : text) {
-        if (c == '\n') {
-            px = pos.x;
-            py += charSize + 4.0f * scale;
-            continue;
+    size_t start = 0;
+    while (start <= text.size()) {
+        const size_t end = text.find('\n', start);
+        const size_t length = (end == std::string::npos ? text.size() : end) - start;
+        if (length > 0) {
+            const float panelW = static_cast<float>(length) * charW;
+            DrawRect({ pos.x, py }, { panelW, panelH }, { 18, 10, 30, 245 });
+            DrawRect({ pos.x, py }, { panelW, 2.0f * scale }, { 142, 72, 220, 255 });
+            DrawRect({ pos.x + 2.0f * scale, py + 5.0f * scale },
+                     { panelW - 4.0f * scale, 2.0f * scale }, { 92, 48, 150, 255 });
         }
-        DrawChar(c, { px, py }, scale, color);
-        px += charSize + 2.0f * scale;
+        if (end == std::string::npos) break;
+        start = end + 1;
+        py += panelH + lineGap;
     }
 }
 
-void Renderer2D::DrawChar(char c, Vec2 pos, float scale, Color color) {
-    uint32_t bits = GetCharBits(c);
-    float pSize = 2.0f * scale;
-    for (int row = 0; row < 5; ++row) {
-        for (int col = 0; col < 4; ++col) {
-            if ((bits >> (row * 4 + col)) & 1) {
-                DrawRect({ pos.x + col * pSize, pos.y + row * pSize }, { pSize, pSize }, color);
-            }
-        }
-    }
-}
-
-uint32_t Renderer2D::GetCharBits(char c) {
-    switch (c) {
-        case 'A': case 'a': return 0x69F99;
-        case 'B': case 'b': return 0xEE9E9;
-        case 'C': case 'c': return 0x78887;
-        case 'D': case 'd': return 0xEE99E;
-        case 'E': case 'e': return 0xF8E8F;
-        case 'F': case 'f': return 0xF8E88;
-        case 'G': case 'g': return 0x78B97;
-        case 'H': case 'h': return 0x99F99;
-        case 'I': case 'i': return 0x72227;
-        case 'J': case 'j': return 0x11196;
-        case 'K': case 'k': return 0x9AC99;
-        case 'L': case 'l': return 0x8888F;
-        case 'M': case 'm': return 0xF9999;
-        case 'N': case 'n': return 0xEECEC;
-        case 'O': case 'o': return 0x69996;
-        case 'P': case 'p': return 0xEE888;
-        case 'Q': case 'q': return 0x699B7;
-        case 'R': case 'r': return 0xEE9AE;
-        case 'S': case 's': return 0x7861E;
-        case 'T': case 't': return 0xF2222;
-        case 'U': case 'u': return 0x99996;
-        case 'V': case 'v': return 0x99952;
-        case 'W': case 'w': return 0x999F9;
-        case 'X': case 'x': return 0x96369;
-        case 'Y': case 'y': return 0x99522;
-        case 'Z': case 'z': return 0xF124F;
-        case '0':       return 0x69B96;
-        case '1':       return 0x32227;
-        case '2':       return 0x7178F;
-        case '3':       return 0x71617;
-        case '4':       return 0x99F11;
-        case '5':       return 0xF8717;
-        case '6':       return 0x78F97;
-        case '7':       return 0xF1244;
-        case '8':       return 0x79797;
-        case '9':       return 0x79F16;
-        case ':':       return 0x02020;
-        case '-':       return 0x00F00;
-        case '.':       return 0x00020;
-        default:        return 0x00000;
-    }
-}
