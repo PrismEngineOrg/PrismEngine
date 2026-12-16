@@ -64,6 +64,11 @@ if(NOT GAME_SOURCES AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/sandbox")
     )
 endif()
 
+if(ENGINE_PLATFORM STREQUAL "Android" AND NOT GAME_SOURCES)
+    message(FATAL_ERROR
+        "Android builds require game source files. Add .cpp or .h files under PRISM_GAME_SOURCES_DIR (${PRISM_GAME_SOURCES_DIR}) before packaging the app.")
+endif()
+
 if(GAME_SOURCES)
     if(ENGINE_PLATFORM STREQUAL "Android")
         add_library(${PRISM_GAME_NAME} SHARED ${GAME_SOURCES})
@@ -73,21 +78,9 @@ if(GAME_SOURCES)
     target_link_libraries(${PRISM_GAME_NAME} PRIVATE EngineCore EnginePlatform)
 
     if(ENGINE_PLATFORM STREQUAL "Android")
-        # The Android app loads the game library from its APK's jniLibs.
-        # Also compile the JNI entry points into the shared game library so
-        # PrismActivity's native methods are available at runtime.
+        # Keep JNI entry points in the game's shared library loaded by PrismActivity.
         target_sources(${PRISM_GAME_NAME} PRIVATE
             "${CMAKE_CURRENT_SOURCE_DIR}/Platforms/Android/JniBridge.cpp"
-        )
-        set(_ANDROID_JNI_LIB_DIR
-            "${CMAKE_CURRENT_SOURCE_DIR}/Platforms/Android/app/src/main/jniLibs/${ANDROID_ABI}")
-        add_custom_command(TARGET ${PRISM_GAME_NAME} POST_BUILD
-            COMMAND ${CMAKE_COMMAND} -E make_directory "${_ANDROID_JNI_LIB_DIR}"
-            COMMAND ${CMAKE_COMMAND} -E copy_if_different
-                "$<TARGET_FILE:${PRISM_GAME_NAME}>"
-                "${_ANDROID_JNI_LIB_DIR}/$<TARGET_FILE_NAME:${PRISM_GAME_NAME}>"
-            COMMENT "Staging ${PRISM_GAME_NAME} native library for Android APK packaging"
-            VERBATIM
         )
     endif()
 
