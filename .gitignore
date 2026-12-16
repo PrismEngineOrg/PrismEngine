@@ -3,4 +3,4 @@ build_*/
 dist/
 *.user
 .DS_Store
-# /Platforms/
+/Platforms/
