@@ -255,6 +255,11 @@ if(TARGET ${PRISM_GAME_NAME})
                 COMMAND ${CMAKE_COMMAND} -E copy_if_different "$<TARGET_FILE_DIR:${PRISM_GAME_NAME}>/SDL3.dll" "${CMAKE_BINARY_DIR}/../dist/Desktop/"
             )
         endif()
+    elseif(ENGINE_PLATFORM STREQUAL "iOS")
+        add_custom_command(TARGET dist POST_BUILD
+            COMMAND ${CMAKE_COMMAND} -E copy_if_different "$<TARGET_FILE:${PRISM_GAME_NAME}>" "${CMAKE_BINARY_DIR}/../dist/iOS/"
+            COMMAND ${CMAKE_COMMAND} -E copy_directory "${PRISM_ASSETS_DIR}" "${CMAKE_BINARY_DIR}/../dist/iOS/assets"
+        )
 elseif(ENGINE_PLATFORM STREQUAL "Wii")
     set(_WII_DIST_DIR "${CMAKE_BINARY_DIR}/../dist/Wii")
     set(_WII_HBC_DIR "${_WII_DIST_DIR}/apps/${PRISM_GAME_NAME}")

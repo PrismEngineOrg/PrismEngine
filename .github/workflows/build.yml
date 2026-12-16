@@ -1,0 +1,74 @@
+name: Build PrismEngine platforms
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  native:
+    name: Build ${{ matrix.platform }} on ${{ matrix.label }}
+    if: ${{ hashFiles('src/**', 'sandbox/**') != '' }}
+    runs-on: ${{ matrix.runs-on }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: desktop
+            label: Windows
+            runs-on: windows-latest
+          - platform: desktop
+            label: Linux
+            runs-on: ubuntu-latest
+          - platform: desktop
+            label: macOS
+            runs-on: macos-latest
+          - platform: android
+            label: Android
+            runs-on: ubuntu-latest
+          - platform: ios
+            label: iOS
+            runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up MSVC environment
+        if: ${{ matrix.platform == 'desktop' && runner.os == 'Windows' }}
+        uses: ilammy/msvc-dev-cmd@v1
+
+      - uses: PrismEngineOrg/action@master
+        with:
+          platform: ${{ matrix.platform }}
+
+  nintendo:
+    name: Build ${{ matrix.platform }}
+    if: ${{ hashFiles('src/**', 'sandbox/**') != '' }}
+    runs-on: ubuntu-latest
+    container:
+      image: ${{ matrix.image }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: 3ds
+            image: devkitpro/devkitarm:latest
+          - platform: nds
+            image: devkitpro/devkitarm:latest
+          - platform: gamecube
+            image: devkitpro/devkitppc:latest
+          - platform: wii
+            image: devkitpro/devkitppc:latest
+          - platform: wiiu
+            image: devkitpro/devkitppc:latest
+          - platform: switch
+            image: devkitpro/devkita64:latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: PrismEngineOrg/action@master
+        with:
+          platform: ${{ matrix.platform }}
+          install-devkitpro: 'false'
