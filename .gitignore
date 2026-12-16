@@ -1,7 +1,6 @@
 build/
 build_*/
 dist/
-cli/target/
 *.user
 .DS_Store
 /Platforms/
