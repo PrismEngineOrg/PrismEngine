@@ -24,6 +24,10 @@ struct AABB {
     }
 };
 
+namespace prism::scene {
+using ::AABB;
+}
+
 class Node : public std::enable_shared_from_this<Node> {
 public:
     std::string name = "Node";

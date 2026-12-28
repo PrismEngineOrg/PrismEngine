@@ -9,6 +9,16 @@ add_library(EngineCore STATIC ${CORE_SOURCES} "${CMAKE_CURRENT_BINARY_DIR}/Embed
 
 target_include_directories(EngineCore PUBLIC
     "${CMAKE_CURRENT_SOURCE_DIR}/include"
+    "${CMAKE_CURRENT_SOURCE_DIR}/../third_party/bullet3/src"
+)
+
+target_link_libraries(EngineCore PUBLIC
+    prism::pasc
+    prism::paa
+    prism::pmd
+    BulletDynamics
+    BulletCollision
+    LinearMath
 )
 
 target_compile_definitions(EngineCore PUBLIC

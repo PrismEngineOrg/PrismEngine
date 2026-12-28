@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.20)
 project(PrismEngine VERSION 0.1.0 LANGUAGES C CXX)
 
-set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 set(ENGINE_PLATFORM "Desktop" CACHE STRING "Target platform backend (Desktop, 3DS, Wii)")
@@ -29,6 +29,24 @@ option(PRISM_ENABLE_SYSTEM_LOGS "Enable PrismEngine internal system logs" ON)
 
 if(PRISM_ENABLE_SYSTEM_LOGS)
     add_compile_definitions(PRISM_ENABLE_SYSTEM_LOGS=1)
+endif()
+
+if(NOT TARGET prism::pasc)
+    add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/third_party/pasc" "${CMAKE_CURRENT_BINARY_DIR}/third_party/pasc" EXCLUDE_FROM_ALL)
+endif()
+include("${CMAKE_CURRENT_SOURCE_DIR}/third_party/pasc/cmake/EmbedPac.cmake")
+if(NOT TARGET prism::paa)
+    add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/third_party/paa" "${CMAKE_CURRENT_BINARY_DIR}/third_party/paa" EXCLUDE_FROM_ALL)
+endif()
+if(NOT TARGET prism::pmd)
+    add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/third_party/pmd" "${CMAKE_CURRENT_BINARY_DIR}/third_party/pmd" EXCLUDE_FROM_ALL)
+endif()
+if(NOT TARGET BulletDynamics)
+    set(BUILD_BULLET2_DEMOS OFF CACHE BOOL "" FORCE)
+    set(BUILD_CPU_DEMOS OFF CACHE BOOL "" FORCE)
+    set(BUILD_UNIT_TESTS OFF CACHE BOOL "" FORCE)
+    set(BUILD_EXTRAS OFF CACHE BOOL "" FORCE)
+    add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/third_party/bullet3" "${CMAKE_CURRENT_BINARY_DIR}/third_party/bullet3" EXCLUDE_FROM_ALL)
 endif()
 
 add_subdirectory(Core)
@@ -76,6 +94,23 @@ if(GAME_SOURCES)
         add_executable(${PRISM_GAME_NAME} ${GAME_SOURCES})
     endif()
     target_link_libraries(${PRISM_GAME_NAME} PRIVATE EngineCore EnginePlatform)
+
+    # Build-time .pas -> .pac compilation & embedding
+    if(EXISTS "${PRISM_ASSETS_DIR}/anims/door.pas")
+        file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/generated")
+        set(_DOOR_PAC "${CMAKE_CURRENT_BINARY_DIR}/generated/door.pac")
+        set(_DOOR_HPP "${CMAKE_CURRENT_BINARY_DIR}/generated/embedded_door_pac.hpp")
+        add_custom_command(
+            OUTPUT "${_DOOR_PAC}"
+            COMMAND $<TARGET_FILE:pasc> compile "${PRISM_ASSETS_DIR}/anims/door.pas" -o "${_DOOR_PAC}" --prefix Chamber
+            DEPENDS pasc "${PRISM_ASSETS_DIR}/anims/door.pas"
+            COMMENT "Compiling door.pas -> door.pac"
+        )
+        prism_embed_pac(INPUT "${_DOOR_PAC}" OUTPUT "${_DOOR_HPP}" SYMBOL kEmbeddedDoorPac)
+        add_custom_target(generate_game_pacs DEPENDS "${_DOOR_HPP}")
+        add_dependencies(${PRISM_GAME_NAME} generate_game_pacs)
+        target_include_directories(${PRISM_GAME_NAME} PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/generated")
+    endif()
 
     if(ENGINE_PLATFORM STREQUAL "Android")
         # Keep JNI entry points in the game's shared library loaded by PrismActivity.
